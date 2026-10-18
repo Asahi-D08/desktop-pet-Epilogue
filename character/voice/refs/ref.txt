@@ -1,0 +1,10 @@
+voice/refs/平静.wav|ja|それは、きっと大丈夫じゃないかなって私は思うよ。|平静
+voice/refs/开心.wav|ja|すごい！今日はたくさん日記かけたじゃないか|开心
+voice/refs/害羞.wav|ja|あ、あんまり見るなよ。恥ずかしいだろ？|害羞
+voice/refs/傲娇.wav|ja|いい、ユウマのバカ、もう知らない|傲娇
+voice/refs/生气.wav|ja|だめだからなゆうま！そんなの絶対、許さないぞ！|生气
+voice/refs/伤心.wav|ja|それはまた、とっても悲しい。|伤心
+voice/refs/大哭.wav|ja|ゆうま…信じてたのに…ひどい！|大哭
+voice/refs/委屈.wav|ja|ごめん、ユーマ。今はユーマが大変な時なのに。|委屈
+voice/refs/惊讶.wav|ja|えっ！？病院って、元気に|惊讶
+voice/refs/无语.wav|ja|もう、全く仕方がないな|无语

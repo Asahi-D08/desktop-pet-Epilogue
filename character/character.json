@@ -1,0 +1,42 @@
+{
+  "id": "shinku",
+  "display_name": "二阶堂真红",
+  "initial_message": "……嗯，醒了哦。今天也一起好好过吧，呐？",
+  "card": "card.md",
+  "portraits": {
+    "root": "portraits",
+    "default_emotion": "平静"
+  },
+  "emotions": [
+    "平静",
+    "开心",
+    "害羞",
+    "傲娇",
+    "生气",
+    "伤心",
+    "大哭",
+    "委屈",
+    "惊讶",
+    "无语"
+  ],
+  "voice": {
+    "tone_refs": "voice/refs/ref.txt",
+    "gpt_model": "voice/models/Nikaidou_2h-e15.ckpt",
+    "sovits_model": "voice/models/Nikaidou_2h_e8_s824.pth",
+    "ref_lang": "ja",
+    "text_lang": "ja"
+  },
+  "theme": {
+    "primary_color": "#c93b4a",
+    "primary_hover_color": "#a82c3a",
+    "accent_color": "#e0b04a",
+    "text_color": "#3a2a2c",
+    "secondary_text_color": "#7a4a50",
+    "muted_text_color": "#9a6a70",
+    "page_background_color": "#fff8f6",
+    "panel_background_color": "#fdebe9",
+    "input_background_color": "#ffffff",
+    "bubble_background_color": "#fdebe9",
+    "border_color": "#f0b8bc"
+  }
+}

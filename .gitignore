@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+venv/
+
+# 本地数据：API key、聊天记录、日志
+data/config/api.yaml
+data/config/system.yaml
+data/chat_history/
+data/logs/
+
+# Windows 便携包构建产物与下载缓存
+build/
+
+# 声线权重体积很大，不进仓库
+character/voice/models/*.ckpt
+character/voice/models/*.pth
