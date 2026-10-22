@@ -13,6 +13,4 @@ data/logs/
 # Windows 便携包构建产物与下载缓存
 build/
 
-# 声线权重体积很大，不进仓库
-character/voice/models/*.ckpt
-character/voice/models/*.pth
+# 声线权重通过 Git LFS 跟踪（见 .gitattributes），不再 ignore
