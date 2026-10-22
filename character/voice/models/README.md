@@ -1,8 +1,13 @@
-# 声线权重（不进 Git）
+# 声线权重
 
-请把真红声线文件放在本目录：
+本目录通过 **Git LFS** 跟踪：
 
 - `Nikaidou_2h-e15.ckpt`
 - `Nikaidou_2h_e8_s824.pth`
 
-体积较大，已通过 `.gitignore` 排除。Windows 便携包 `ShinkuPet-core.zip` / `ShinkuPet-voice.zip` 里自带这两份文件。
+克隆仓库后请先安装 LFS，再拉取大文件：
+
+```bash
+git lfs install
+git lfs pull
+```
