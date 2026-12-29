@@ -35,7 +35,8 @@ class TTSSettings:
 
 @dataclass(frozen=True)
 class UISettings:
-    portrait_size: int = 320
+    portrait_size: int = 480
+    lite_mode: bool = False  # 64x64 像素小人「电脑前上半身」轻量模式，关闭 Live2D 动画
     window_x: int | None = None
     window_y: int | None = None
     chat_panel_open: bool = False  # 有立绘下方常驻输入后，默认不打开完整聊天记录面板
@@ -57,11 +58,22 @@ class ProactiveSettings:
 
 
 @dataclass(frozen=True)
+class BgmSettings:
+    """背景音乐：曲目来自 data/bgm/。track 非空表示上次退出时正在播放，下次启动接着放。"""
+
+    track: str = ""
+    mode: str = "loop_one"  # loop_one / sequential / shuffle
+    volume: int = 40
+    duck_while_speaking: bool = True
+
+
+@dataclass(frozen=True)
 class AppSettings:
     llm: LLMSettings = field(default_factory=LLMSettings)
     tts: TTSSettings = field(default_factory=TTSSettings)
     ui: UISettings = field(default_factory=UISettings)
     proactive: ProactiveSettings = field(default_factory=ProactiveSettings)
+    bgm: BgmSettings = field(default_factory=BgmSettings)
 
 
 class SettingsService:
@@ -82,14 +94,15 @@ class SettingsService:
         tts = _dataclass_from_mapping(TTSSettings, api_data.get("tts"))
         ui = _dataclass_from_mapping(UISettings, system_data.get("ui"))
         proactive = _dataclass_from_mapping(ProactiveSettings, system_data.get("proactive"))
-        return AppSettings(llm=llm, tts=tts, ui=ui, proactive=proactive)
+        bgm = _dataclass_from_mapping(BgmSettings, system_data.get("bgm"))
+        return AppSettings(llm=llm, tts=tts, ui=ui, proactive=proactive, bgm=bgm)
 
     def save(self, settings: AppSettings) -> None:
         self.config_dir.mkdir(parents=True, exist_ok=True)
         _write_yaml(self.api_path, {"llm": asdict(settings.llm), "tts": asdict(settings.tts)})
         _write_yaml(
             self.system_path,
-            {"ui": asdict(settings.ui), "proactive": asdict(settings.proactive)},
+            {"ui": asdict(settings.ui), "proactive": asdict(settings.proactive), "bgm": asdict(settings.bgm)},
         )
 
     def save_llm(self, llm: LLMSettings) -> AppSettings:
@@ -109,6 +122,11 @@ class SettingsService:
 
     def save_proactive(self, proactive: ProactiveSettings) -> AppSettings:
         settings = replace(self.load(), proactive=proactive)
+        self.save(settings)
+        return settings
+
+    def save_bgm(self, bgm: BgmSettings) -> AppSettings:
+        settings = replace(self.load(), bgm=bgm)
         self.save(settings)
         return settings
 

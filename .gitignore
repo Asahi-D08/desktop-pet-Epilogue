@@ -6,11 +6,17 @@ venv/
 
 # 本地数据：API key、聊天记录、日志
 data/config/api.yaml
+data/config/*.bak
 data/config/system.yaml
+data/config/voice_offer.done
 data/chat_history/
 data/logs/
+*.log
+# 从游戏封包解出的 BGM（版权素材，仅本机使用）
+data/bgm/
 
 # Windows 便携包构建产物与下载缓存
 build/
+GPT-SoVITS/
 
 # 声线权重通过 Git LFS 跟踪（见 .gitattributes），不再 ignore

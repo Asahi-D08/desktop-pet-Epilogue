@@ -11,6 +11,7 @@ from PySide6.QtWidgets import QApplication, QDialog, QMessageBox
 from app.config.character import CharacterConfigError, load_character
 from app.config.settings import SettingsService
 from app.config.voice_pack import apply_voice_pack_paths, voice_pack_ready
+from app.ui.live2d.widget import configure_live2d_surface_format
 from app.ui.pet_window import PetWindow
 from app.ui.settings_dialog import SettingsDialog
 from app.ui.theme import build_stylesheet
@@ -72,6 +73,7 @@ def _maybe_offer_voice(settings_service: SettingsService, settings):  # type: ig
 
 def main() -> int:
     _setup_crash_logging()
+    configure_live2d_surface_format()
     app = QApplication(sys.argv)
     app.setApplicationName("Shinku Desktop Pet")
     app.setQuitOnLastWindowClosed(False)

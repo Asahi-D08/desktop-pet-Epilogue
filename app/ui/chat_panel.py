@@ -27,11 +27,48 @@ class _MessageBubble(QLabel):
 
 
 class ChatInputBox(QPlainTextEdit):
-    """Enter 发送，Shift+Enter 换行。"""
+    """Enter 发送，Shift+Enter 换行。
+
+    占位字在聚焦 / 中文输入法组字时隐藏，避免和正在输入的字叠在一起。
+    内边距用 document margin，不用 stylesheet 的 padding（后者会让占位字和正文错位）。
+    """
 
     submitted = Signal()
+    escape_pressed = Signal()
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._hint = ""
+        self._composing = False
+        self.document().setDocumentMargin(6)
+
+    def setPlaceholderText(self, text: str) -> None:  # noqa: N802
+        self._hint = text
+        self._refresh_hint()
+
+    def _refresh_hint(self) -> None:
+        # 有焦点或 IME 组字时隐藏灰色提示，否则组字会和占位字重叠。
+        visible = not self.hasFocus() and not self._composing
+        super().setPlaceholderText(self._hint if visible else "")
+
+    def focusInEvent(self, event) -> None:  # type: ignore[no-untyped-def]  # noqa: N802
+        super().focusInEvent(event)
+        self._refresh_hint()
+
+    def focusOutEvent(self, event) -> None:  # type: ignore[no-untyped-def]  # noqa: N802
+        super().focusOutEvent(event)
+        self._composing = False
+        self._refresh_hint()
+
+    def inputMethodEvent(self, event) -> None:  # type: ignore[no-untyped-def]  # noqa: N802
+        self._composing = bool(event.preeditString())
+        super().inputMethodEvent(event)
+        self._refresh_hint()
 
     def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
+        if event.key() == Qt.Key.Key_Escape:
+            self.escape_pressed.emit()
+            return
         if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and not (
             event.modifiers() & Qt.KeyboardModifier.ShiftModifier
         ):
@@ -41,9 +78,11 @@ class ChatInputBox(QPlainTextEdit):
 
 
 class QuickInputBar(QWidget):
-    """贴在立绘下方的常驻输入条：不用打开聊天记录也能发消息。"""
+    """贴在立绘下方的快捷输入条：待机时隐藏，单击立绘呼出，发完消息自动收起。"""
 
     send_requested = Signal(str)
+    music_requested = Signal()
+    dismiss_requested = Signal()
 
     def __init__(self, theme: ThemeColors, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -56,11 +95,19 @@ class QuickInputBar(QWidget):
         layout.setSpacing(6)
 
         self.input_box = ChatInputBox(self)
-        self.input_box.setPlaceholderText("和她说点什么…（Enter 发送）")
+        self.input_box.setPlaceholderText("和她说点什么…（Enter 发送，Esc 收起）")
         self.input_box.setFixedHeight(40)
         self.input_box.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.input_box.submitted.connect(self._submit)
+        self.input_box.escape_pressed.connect(self.dismiss_requested)
         layout.addWidget(self.input_box, 1)
+
+        self.music_button = QPushButton("♪", self)
+        self.music_button.setObjectName("Music")
+        self.music_button.setFixedSize(36, 40)
+        self.music_button.setToolTip("背景音乐：选曲 / 暂停 / 音量")
+        self.music_button.clicked.connect(self.music_requested)
+        layout.addWidget(self.music_button)
 
         self.send_button = QPushButton("发送", self)
         self.send_button.setFixedSize(56, 40)
@@ -68,6 +115,12 @@ class QuickInputBar(QWidget):
         layout.addWidget(self.send_button)
 
         self._busy = False
+
+    def set_music_state(self, playing: bool, track: str) -> None:
+        self.music_button.setProperty("active", playing)
+        self.music_button.style().unpolish(self.music_button)
+        self.music_button.style().polish(self.music_button)
+        self.music_button.setToolTip(f"正在播放：{track}（点击选曲）" if playing else "背景音乐：选曲 / 暂停 / 音量")
 
     def set_busy(self, busy: bool) -> None:
         self._busy = busy

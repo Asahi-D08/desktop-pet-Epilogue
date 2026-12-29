@@ -43,6 +43,7 @@ PINNED_REQUIREMENTS = (
     "openai==2.41.0",
     "httpx==0.28.1",
     "PyYAML==6.0.3",
+    "pillow==11.3.0",
 )
 
 SOVITS_PACKAGE_NAME = "GPT-SoVITS-v2pro-20250604.7z"

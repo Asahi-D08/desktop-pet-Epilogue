@@ -30,12 +30,40 @@ def build_stylesheet(theme: ThemeColors) -> str:
         background: {t.input_background_color};
         border: 1px solid {t.border_color};
         border-radius: 8px;
-        padding: 4px 8px;
         font-size: 13px;
     }}
     QWidget#QuickInputBar QPushButton {{
         padding: 4px 10px;
         font-size: 13px;
+    }}
+    QWidget#QuickInputBar QPushButton#Music {{
+        background: {t.panel_background_color};
+        color: {t.secondary_text_color};
+        border: 1px solid {t.border_color};
+        padding: 0;
+        font-size: 18px;
+    }}
+    QWidget#QuickInputBar QPushButton#Music:hover {{ background: {t.bubble_background_color}; }}
+    QWidget#QuickInputBar QPushButton#Music[active="true"] {{
+        background: {t.primary_color};
+        color: white;
+        border-color: {t.primary_color};
+    }}
+    QListWidget {{
+        background: {t.input_background_color};
+        border: 1px solid {t.border_color};
+        border-radius: 8px;
+        padding: 4px;
+        outline: none;
+    }}
+    QListWidget::item {{ padding: 5px 8px; border-radius: 6px; }}
+    QListWidget::item:hover {{ background: {t.panel_background_color}; }}
+    QListWidget::item:selected {{ background: {t.primary_color}; color: white; }}
+    QSlider::groove:horizontal {{ height: 4px; background: {t.border_color}; border-radius: 2px; }}
+    QSlider::sub-page:horizontal {{ background: {t.primary_color}; border-radius: 2px; }}
+    QSlider::handle:horizontal {{
+        background: {t.primary_color};
+        width: 14px; height: 14px; margin: -5px 0; border-radius: 7px;
     }}
     QLabel#PanelTitle {{
         font-size: 15px;
@@ -51,11 +79,17 @@ def build_stylesheet(theme: ThemeColors) -> str:
         color: {t.secondary_text_color};
         margin-top: 8px;
     }}
-    QLineEdit, QPlainTextEdit, QComboBox, QSpinBox {{
+    QLineEdit, QComboBox, QSpinBox {{
         background: {t.input_background_color};
         border: 1px solid {t.border_color};
         border-radius: 8px;
         padding: 6px 8px;
+        selection-background-color: {t.primary_color};
+    }}
+    QPlainTextEdit {{
+        background: {t.input_background_color};
+        border: 1px solid {t.border_color};
+        border-radius: 8px;
         selection-background-color: {t.primary_color};
     }}
     QLineEdit:focus, QPlainTextEdit:focus, QComboBox:focus, QSpinBox:focus {{

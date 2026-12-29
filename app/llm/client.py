@@ -28,6 +28,8 @@ class OpenAICompatibleClient:
             timeout=settings.timeout_seconds,
             max_retries=1,
             http_client=http_client,
+            # 部分中转站的 nginx/WAF 会拦截 OpenAI Python SDK 默认的 User-Agent 返回 403。
+            default_headers={"User-Agent": "EpilogueDesktopPet/1.0"},
         )
 
     def chat(self, messages: list[dict[str, Any]], *, json_mode: bool = True) -> str:

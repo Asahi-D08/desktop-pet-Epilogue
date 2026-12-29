@@ -69,14 +69,14 @@ class CharacterProfile:
     theme: ThemeColors = field(default_factory=ThemeColors)
 
     def pick_portrait(self, emotion: str | None, exclude: Path | None = None) -> Path:
-        """同一情绪下随机换一张立绘；情绪不存在则回退默认情绪。"""
+        """同一情绪下随机换一张立绘；首次加载（exclude 为 None）优先用第一张。"""
         key = (emotion or "").strip()
         pool = self.portrait_pools.get(key) or self.portrait_pools.get(self.default_emotion)
         if not pool:
             pool = next(iter(self.portrait_pools.values()))
-        if len(pool) == 1:
+        if len(pool) == 1 or exclude is None:
             return pool[0]
-        candidates = [path for path in pool if path != exclude] if exclude else pool
+        candidates = [path for path in pool if path != exclude]
         return random.choice(candidates or pool)
 
     def normalize_emotion(self, emotion: str | None) -> str:
@@ -109,7 +109,11 @@ def load_character(package_dir: Path) -> CharacterProfile:
     portraits_data = raw.get("portraits") if isinstance(raw.get("portraits"), dict) else {}
     portraits_root = package_dir / _optional_text(portraits_data, "root", "portraits")
     default_emotion = _optional_text(portraits_data, "default_emotion", DEFAULT_EMOTION)
-    portrait_pools = _scan_portraits(portraits_root)
+    portrait_pools = _scan_portraits(
+        portraits_root,
+        default_emotion=default_emotion,
+        emotion_map=portraits_data.get("emotion_map"),
+    )
 
     emotions = _load_emotions(raw.get("emotions"), portrait_pools)
     if default_emotion not in emotions:
@@ -132,11 +136,34 @@ def load_character(package_dir: Path) -> CharacterProfile:
     )
 
 
-def _scan_portraits(root: Path) -> dict[str, list[Path]]:
-    """portraits/<情绪>/*.png → {情绪: [图片...]}，与原 skins 目录结构一致。"""
+def _scan_portraits(
+    root: Path,
+    *,
+    default_emotion: str = DEFAULT_EMOTION,
+    emotion_map: Any = None,
+) -> dict[str, list[Path]]:
+    """支持三种立绘组织方式：character.json 的 emotion_map、portraits/<情绪>/*.png、或根目录平铺图片。"""
     if not root.is_dir():
         raise CharacterConfigError(f"立绘目录不存在：{root}")
-    pools: dict[str, list[Path]] = {}
+
+    if isinstance(emotion_map, dict) and emotion_map:
+        pools: dict[str, list[Path]] = {}
+        for emotion, files in emotion_map.items():
+            if not isinstance(emotion, str) or not emotion.strip() or not isinstance(files, list):
+                continue
+            resolved = [
+                root / name
+                for name in files
+                if isinstance(name, str)
+                and (root / name).is_file()
+                and (root / name).suffix.lower() in PORTRAIT_SUFFIXES
+            ]
+            if resolved:
+                pools[emotion.strip()] = resolved
+        if pools:
+            return pools
+
+    pools = {}
     for emotion_dir in sorted(root.iterdir()):
         if not emotion_dir.is_dir() or emotion_dir.name.startswith("."):
             continue
@@ -147,6 +174,14 @@ def _scan_portraits(root: Path) -> dict[str, list[Path]]:
         )
         if images:
             pools[emotion_dir.name] = images
+    if not pools:
+        flat_images = sorted(
+            path
+            for path in root.iterdir()
+            if path.is_file() and path.suffix.lower() in PORTRAIT_SUFFIXES and not path.name.startswith(".")
+        )
+        if flat_images:
+            pools[default_emotion] = flat_images
     if not pools:
         raise CharacterConfigError(f"立绘目录下没有任何图片：{root}")
     return pools

@@ -1,11 +1,23 @@
 {
   "id": "shinku",
   "display_name": "二阶堂真红",
-  "initial_message": "……嗯，醒了哦。今天也一起好好过吧，呐？",
+  "initial_message": "……嗯，悠马。今天也一起加油吧，我会一直陪着你的哦。",
   "card": "card.md",
   "portraits": {
-    "root": "portraits",
-    "default_emotion": "平静"
+    "root": "portraits_full",
+    "default_emotion": "平静",
+    "emotion_map": {
+      "平静": ["stand_calm.png", "stand_breeze.png", "stand_glance.png"],
+      "开心": ["stand_breeze.png", "stand_calm.png"],
+      "害羞": ["stand_breeze.png", "stand_glance.png"],
+      "傲娇": ["stand_glance.png", "stand_calm.png"],
+      "生气": ["stand_glance.png"],
+      "伤心": ["stand_glance.png"],
+      "大哭": ["stand_glance.png"],
+      "委屈": ["stand_glance.png", "stand_calm.png"],
+      "惊讶": ["stand_calm.png", "stand_breeze.png"],
+      "无语": ["stand_glance.png", "stand_calm.png"]
+    }
   },
   "emotions": [
     "平静",
@@ -22,7 +34,7 @@
   "voice": {
     "tone_refs": "voice/refs/ref.txt",
     "gpt_model": "voice/models/Nikaidou_2h-e15.ckpt",
-    "sovits_model": "voice/models/Nikaidou_2h_e8_s824.pth",
+    "sovits_model": "voice/models/Nikaidou_v4_e8_s4080.pth",
     "ref_lang": "ja",
     "text_lang": "ja"
   },

@@ -1,3 +1,5 @@
 PySide6>=6.7
-openai>=1.90.0
+openai>=1.90.0,<3
+httpx
 PyYAML>=6.0
+Pillow>=10.0

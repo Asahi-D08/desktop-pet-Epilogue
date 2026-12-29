@@ -11,6 +11,7 @@ class AudioPlayer(QObject):
 
     finished = Signal()
     failed = Signal(str)
+    playing_changed = Signal(bool)
 
     def __init__(self, volume_percent: int = 80, parent: QObject | None = None) -> None:
         super().__init__(parent)
@@ -19,6 +20,9 @@ class AudioPlayer(QObject):
         self._player.setAudioOutput(self._output)
         self._player.mediaStatusChanged.connect(self._on_status)
         self._player.errorOccurred.connect(self._on_error)
+        self._player.playbackStateChanged.connect(
+            lambda state: self.playing_changed.emit(state == QMediaPlayer.PlaybackState.PlayingState)
+        )
         self._current_path: Path | None = None
         self._done_emitted = True
         self.set_volume(volume_percent)

@@ -5,6 +5,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from PySide6.QtCore import QObject, Qt, QThread, Signal, Slot
+from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -331,11 +332,42 @@ class SettingsDialog(QDialog):
         form = _form_layout(widget)
         ui = self.settings.ui
 
+        self.lite_mode_check = QCheckBox("轻量模式（64×64 像素小人 · 真红坐在电脑前，关闭 Live2D 动画）", widget)
+        self.lite_mode_check.setChecked(ui.lite_mode)
+
+        lite_hint = QLabel(
+            "开启后切换为 64×64 像素小人上半身电脑前形象，暂停 60fps OpenGL 动画以降低占用；"
+            "对话、气泡、语音、背景音乐与主动搭话等全部功能保持不变。",
+            widget,
+        )
+        lite_hint.setObjectName("Hint")
+        lite_hint.setWordWrap(True)
+
+        lite_preview_row = QHBoxLayout()
+        lite_preview_row.setSpacing(10)
+        lite_sprite = self.base_dir / "character" / "lite" / "shinku_pc_64.png"
+        if lite_sprite.exists():
+            pm = QPixmap(str(lite_sprite))
+            if not pm.isNull():
+                thumb = QLabel(widget)
+                thumb.setFixedSize(68, 68)
+                thumb.setAlignment(Qt.AlignmentFlag.AlignCenter)
+                thumb.setStyleSheet(
+                    "background: rgba(255, 245, 247, 220); "
+                    "border: 1px solid rgba(220, 185, 195, 180); border-radius: 10px;"
+                )
+                thumb.setPixmap(pm)
+                lite_preview_row.addWidget(thumb, 0, Qt.AlignmentFlag.AlignTop)
+        lite_preview_row.addWidget(lite_hint, 1, Qt.AlignmentFlag.AlignVCenter)
+
         self.portrait_size_spin = QSpinBox(widget)
         self.portrait_size_spin.setRange(160, 900)
         self.portrait_size_spin.setSingleStep(20)
         self.portrait_size_spin.setValue(ui.portrait_size)
         self.portrait_size_spin.setSuffix(" px")
+        self.portrait_size_spin.setEnabled(not ui.lite_mode)
+        self.portrait_size_spin.setToolTip("仅在非轻量模式下生效；轻量模式固定为 64×64 像素。")
+        self.lite_mode_check.toggled.connect(lambda checked: self.portrait_size_spin.setEnabled(not checked))
 
         self.context_turns_spin = QSpinBox(widget)
         self.context_turns_spin.setRange(1, 60)
@@ -347,6 +379,8 @@ class SettingsDialog(QDialog):
         self.typing_spin.setValue(ui.typing_interval_ms)
         self.typing_spin.setSuffix(" ms/字")
 
+        form.addRow("显示模式", self.lite_mode_check)
+        form.addRow("", lite_preview_row)
         form.addRow("立绘大小", self.portrait_size_spin)
         form.addRow("携带历史", self.context_turns_spin)
         form.addRow("台词打字速度", self.typing_spin)
@@ -468,6 +502,7 @@ class SettingsDialog(QDialog):
         ui = replace(
             self.settings.ui,
             portrait_size=int(self.portrait_size_spin.value()),
+            lite_mode=self.lite_mode_check.isChecked(),
             history_context_turns=int(self.context_turns_spin.value()),
             typing_interval_ms=int(self.typing_spin.value()),
         )
